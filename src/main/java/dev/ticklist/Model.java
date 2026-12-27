@@ -182,8 +182,8 @@ public final class Model {
 	public static final class Data {
 		/** The "reminder complete" pop-up: top centre by default. */
 		public Box popup = new Box(0.5f, 0.02f);
-		/** The pinned reminders: top left by default. */
-		public Box pins = new Box(0.01f, 0.02f);
+		/** The pinned reminders: left side, below the pop-up, by default. */
+		public Box pins = new Box(0.01f, 0.3f);
 		public List<TodoList> lists = new ArrayList<>();
 		public List<Reminder> reminders = new ArrayList<>();
 

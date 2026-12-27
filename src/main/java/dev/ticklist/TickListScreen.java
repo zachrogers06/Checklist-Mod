@@ -36,6 +36,7 @@ final class TickListScreen extends Screen {
 	private String daysText = "", hoursText = "", minutesText = "";
 	private String error = "";
 	private EditBox entryBox;
+	private EditBox titleBox;
 	private Object pendingDelete;
 
 	TickListScreen() {
@@ -212,6 +213,7 @@ final class TickListScreen extends Screen {
 		newEntry = "";
 		entryScroll = 0;
 		show(Mode.EDIT_LIST);
+		setFocused(titleBox);
 	}
 
 	private int editorRows() {
@@ -221,7 +223,7 @@ final class TickListScreen extends Screen {
 	private void initListEditor() {
 		int x = left + 8;
 		int inner = panelWidth - 16;
-		field(x + 34, top + 22, inner - 108, listDraft.title, 48, v -> listDraft.title = v);
+		titleBox = field(x + 34, top + 22, inner - 108, listDraft.title, 48, v -> listDraft.title = v);
 		button(colorName(listDraft.color), x + inner - 70, top + 22, 70, () -> {
 			listDraft.color = nextColor(listDraft.color);
 			rebuildWidgets();
@@ -354,12 +356,13 @@ final class TickListScreen extends Screen {
 		hoursText = Long.toString(reminderDraft.duration % Model.DAY / Model.HOUR);
 		minutesText = Long.toString(reminderDraft.duration % Model.HOUR / Model.MINUTE);
 		show(Mode.EDIT_REMINDER);
+		setFocused(titleBox);
 	}
 
 	private void initReminderEditor() {
 		int x = left + 8;
 		int inner = panelWidth - 16;
-		field(x + 34, top + 28, inner - 34, reminderDraft.title, 48, v -> reminderDraft.title = v);
+		titleBox = field(x + 34, top + 28, inner - 34, reminderDraft.title, 48, v -> reminderDraft.title = v);
 		field(x + 34, top + 54, 36, daysText, 3, v -> daysText = v);
 		field(x + 114, top + 54, 30, hoursText, 2, v -> hoursText = v);
 		field(x + 194, top + 54, 30, minutesText, 2, v -> minutesText = v);
