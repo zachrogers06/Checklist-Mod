@@ -38,3 +38,17 @@ java {
 	sourceCompatibility = JavaVersion.VERSION_25
 	targetCompatibility = JavaVersion.VERSION_25
 }
+
+fabricApi {
+	configureTests {
+		createSourceSet = true
+		modId = "ticklist-test"
+		enableGameTests = false
+		enableClientGameTests = true
+		eula = true
+	}
+}
+
+dependencies {
+	gametestImplementation fabricApi.module("fabric-client-gametest-api-v1", project.fabric_api_version)
+}

@@ -5,17 +5,24 @@ permissions:
   contents: read
 
 jobs:
-  build:
+  smoke:
     runs-on: ubuntu-24.04
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-java@v5
         with:
           java-version: '25'
           distribution: 'microsoft'
+      - run: sudo apt-get update -q && sudo apt-get install -yq xvfb libgl1-mesa-dri mesa-vulkan-drivers imagemagick
       - run: chmod +x ./gradlew
-      - run: ./gradlew build
-      - uses: actions/upload-artifact@v7
-        with:
-          name: ticklist-jar
-          path: build/libs/*.jar
+      - run: ./gradlew build -x runClientGameTest
+      - run: unzip -l build/libs/ticklist-1.0.0.jar
+      - run: xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClientGameTest
+      - name: print screenshots
+        if: always()
+        run: |
+          files=$(find build -path '*screenshots*' -name '*.png' | sort)
+          [ -z "$files" ] && exit 0
+          montage -label '%t' $files -tile 3x -geometry 427x240+4+4 -quality 70 sheet.jpg
+          echo SHEET-BEGIN; base64 -w 200 sheet.jpg; echo SHEET-END
