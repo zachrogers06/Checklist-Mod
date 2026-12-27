@@ -1,5 +1,6 @@
 import java.time.*;
-import dev.ticklist.Model;
+import dev.checklistmod.Model;
+import dev.checklistmod.Theme;
 
 public class ModelTest {
 	static void check(boolean ok, String what) {
@@ -60,6 +61,9 @@ public class ModelTest {
 		check(box.x == 1f && box.y == 0f, "box: stays on screen");
 		for (int i = 0; i < 40; i++) box.resize(0.1f);
 		check(box.scale == 3f && box.left(400, 200) == 0, "box: size is capped");
+		check(Model.formatShort(2 * Model.DAY).equals("2d 0h") && Model.formatShort(Model.HOUR - 1).equals("1h 0m"), "short format");
+		check(Theme.BLACK.ink(0xFF4CAF50) == 0xFF4CAF50 && Theme.WHITE.ink(0xFFFFFFFF) == 0xFF8C8C8C, "theme: darkens on white");
+		check(Theme.values().length == 8, "theme: all eight");
 		check(Model.formatRemaining(2 * Model.DAY).equals("2d 0h 0m"), "format");
 	}
 }

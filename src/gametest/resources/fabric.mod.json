@@ -1,8 +1,8 @@
 {
 	"schemaVersion": 1,
-	"id": "ticklist-test",
+	"id": "checklist-mod-test",
 	"version": "1.0.0",
 	"environment": "client",
-	"entrypoints": { "fabric-client-gametest": ["dev.ticklist.SmokeTest"] },
-	"depends": { "ticklist": "*" }
+	"entrypoints": { "fabric-client-gametest": ["dev.checklistmod.SmokeTest"] },
+	"depends": { "checklist-mod": "*" }
 }

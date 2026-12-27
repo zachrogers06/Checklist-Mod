@@ -1,13 +1,13 @@
 {
 	"schemaVersion": 1,
-	"id": "ticklist",
+	"id": "checklist-mod",
 	"version": "${version}",
-	"name": "TickList",
+	"name": "Checklist Mod",
 	"description": "Client-side checklists and real-time reminders.",
 	"license": "MIT",
 	"environment": "client",
 	"entrypoints": {
-		"client": ["dev.ticklist.TickListClient"]
+		"client": ["dev.checklistmod.ChecklistModClient"]
 	},
 	"depends": {
 		"fabricloader": ">=0.20.1",

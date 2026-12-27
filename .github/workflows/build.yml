@@ -17,7 +17,7 @@ jobs:
       - run: sudo apt-get update -q && sudo apt-get install -yq xvfb libgl1-mesa-dri mesa-vulkan-drivers imagemagick
       - run: chmod +x ./gradlew
       - run: ./gradlew build -x runClientGameTest
-      - run: unzip -l build/libs/ticklist-1.0.0.jar
+      - run: unzip -l build/libs/checklist-mod-2.0.0.jar
       - run: xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClientGameTest
       - name: print screenshots
         if: always()

@@ -1,16 +1,15 @@
-package dev.ticklist;
+package dev.checklistmod;
 
 import java.util.List;
 
 import com.mojang.blaze3d.platform.InputConstants;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 
-/** Opened by /ticklist: drag a box to move it, scroll over it to resize it. */
+/** Opened by /checklist: drag a box to move it, scroll over it to resize it. */
 final class LayoutScreen extends Screen {
 	private static final int SAMPLE_ROWS = 2;
 
@@ -18,7 +17,7 @@ final class LayoutScreen extends Screen {
 	private double grabX, grabY;
 
 	LayoutScreen() {
-		super(Component.literal("TickList layout"));
+		super(Component.literal("Checklist Mod layout"));
 	}
 
 	@Override
@@ -28,11 +27,8 @@ final class LayoutScreen extends Screen {
 
 	@Override
 	protected void init() {
-		addRenderableWidget(Button.builder(Component.literal("Reset"), b -> {
-			TickListClient.resetLayout();
-		}).pos(width / 2 - 82, height - 28).size(80, 20).build());
-		addRenderableWidget(Button.builder(Component.literal("Done"), b -> onClose())
-				.pos(width / 2 + 2, height - 28).size(80, 20).build());
+		addRenderableWidget(new FlatButton(width / 2 - 82, height - 28, 80, 20, "Reset", ChecklistModClient::resetLayout));
+		addRenderableWidget(new FlatButton(width / 2 + 2, height - 28, 80, 20, "Done", this::onClose));
 	}
 
 	private int pinRows() {
@@ -42,10 +38,10 @@ final class LayoutScreen extends Screen {
 
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+		Ui.round(graphics, width / 2 - 140, height / 2 - 14, 280, 36, Ui.theme().panel);
 		super.extractRenderState(graphics, mouseX, mouseY, delta);
-		graphics.centeredText(font, "Drag a box to move it. Scroll over it to resize.", width / 2, height / 2 - 6, 0xFFFFFFFF);
-		graphics.centeredText(font, "Pop-up " + percent(TickListClient.data.popup) + "   Pinned " + percent(TickListClient.data.pins),
-				width / 2, height / 2 + 8, 0xFFA0A0A0);
+		Ui.centered(graphics, font, "Drag a box to move it. Scroll over it to resize.", width / 2, height / 2 - 6, Ui.theme().text);
+		Ui.centered(graphics, font, "Pop-up " + percent(ChecklistModClient.data.popup) + "   Pinned " + percent(ChecklistModClient.data.pins), width / 2, height / 2 + 8, Ui.theme().muted);
 
 		if (Overlay.pinned().isEmpty()) {
 			drawSamplePins(graphics);
@@ -57,15 +53,15 @@ final class LayoutScreen extends Screen {
 	}
 
 	private void drawSamplePins(GuiGraphicsExtractor graphics) {
-		Model.Box box = TickListClient.data.pins;
+		Model.Box box = ChecklistModClient.data.pins;
 		int boxHeight = Overlay.pinsHeight(SAMPLE_ROWS);
 		graphics.nextStratum();
 		graphics.pose().pushMatrix();
 		graphics.pose().translate((float) box.left(width, Overlay.PINS_WIDTH), (float) box.top(height, boxHeight));
 		graphics.pose().scale(box.scale);
-		graphics.fill(0, 0, Overlay.PINS_WIDTH, boxHeight, 0x90000000);
-		graphics.text(font, "Pinned reminder", 4, 4, 0xFF4CAF50);
-		graphics.text(font, "Another one", 4, 15, 0xFFFFB300);
+		Ui.round(graphics, 0, 0, Overlay.PINS_WIDTH, boxHeight, Ui.theme().panel);
+		Ui.text(graphics, font, "Pinned reminder", 4, 4, Ui.theme().ink(0xFF4CAF50));
+		Ui.text(graphics, font, "Another one", 4, 15, Ui.theme().ink(0xFFFFB300));
 		graphics.pose().popMatrix();
 	}
 
@@ -81,8 +77,8 @@ final class LayoutScreen extends Screen {
 
 	private Model.Box boxAt(double x, double y) {
 		// The pop-up is drawn last, so it wins where the two overlap.
-		if (over(TickListClient.data.popup, Overlay.POPUP_WIDTH, Overlay.POPUP_HEIGHT, x, y)) return TickListClient.data.popup;
-		if (over(TickListClient.data.pins, Overlay.PINS_WIDTH, Overlay.pinsHeight(pinRows()), x, y)) return TickListClient.data.pins;
+		if (over(ChecklistModClient.data.popup, Overlay.POPUP_WIDTH, Overlay.POPUP_HEIGHT, x, y)) return ChecklistModClient.data.popup;
+		if (over(ChecklistModClient.data.pins, Overlay.PINS_WIDTH, Overlay.pinsHeight(pinRows()), x, y)) return ChecklistModClient.data.pins;
 		return null;
 	}
 
@@ -94,7 +90,7 @@ final class LayoutScreen extends Screen {
 		dragging = boxAt(event.x(), event.y());
 		if (dragging == null) return false;
 
-		boolean popup = dragging == TickListClient.data.popup;
+		boolean popup = dragging == ChecklistModClient.data.popup;
 		grabX = event.x() - dragging.left(width, popup ? Overlay.POPUP_WIDTH : Overlay.PINS_WIDTH);
 		grabY = event.y() - dragging.top(height, popup ? Overlay.POPUP_HEIGHT : Overlay.pinsHeight(pinRows()));
 		return true;
@@ -104,7 +100,7 @@ final class LayoutScreen extends Screen {
 	public boolean mouseDragged(MouseButtonEvent event, double dragX, double dragY) {
 		if (dragging == null) return super.mouseDragged(event, dragX, dragY);
 
-		boolean popup = dragging == TickListClient.data.popup;
+		boolean popup = dragging == ChecklistModClient.data.popup;
 		dragging.moveTo(event.x() - grabX, event.y() - grabY, width, height,
 				popup ? Overlay.POPUP_WIDTH : Overlay.PINS_WIDTH,
 				popup ? Overlay.POPUP_HEIGHT : Overlay.pinsHeight(pinRows()));
@@ -129,6 +125,6 @@ final class LayoutScreen extends Screen {
 	/** Runs however the screen is closed, including with Escape. */
 	@Override
 	public void removed() {
-		Store.save(TickListClient.data);
+		Store.save(ChecklistModClient.data);
 	}
 }

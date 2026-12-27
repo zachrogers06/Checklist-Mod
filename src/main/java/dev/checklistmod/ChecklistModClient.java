@@ -1,4 +1,4 @@
-package dev.ticklist;
+package dev.checklistmod;
 
 import java.time.ZoneId;
 
@@ -19,7 +19,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents;
 
-public final class TickListClient implements ClientModInitializer {
+public final class ChecklistModClient implements ClientModInitializer {
 	static Model.Data data = new Model.Data();
 	static KeyMapping openKey;
 	private int ticks;
@@ -36,14 +36,14 @@ public final class TickListClient implements ClientModInitializer {
 	public void onInitializeClient() {
 		data = Store.load();
 
-		KeyMapping.Category category = KeyMapping.Category.register(Identifier.fromNamespaceAndPath("ticklist", "main"));
-		openKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.ticklist.open", InputConstants.Type.KEYBOARD, InputConstants.KEY_K, category));
+		KeyMapping.Category category = KeyMapping.Category.register(Identifier.fromNamespaceAndPath("checklist-mod", "main"));
+		openKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.checklist-mod.open", InputConstants.Type.KEYBOARD, InputConstants.KEY_K, category));
 
 		ClientTickEvents.END_CLIENT_TICK.register(this::tick);
 
 		// A client command: handled here and never sent to the server.
 		ClientCommandRegistrationCallback.EVENT.register((dispatcher, buildContext) -> dispatcher.register(
-				ClientCommands.literal("ticklist")
+				ClientCommands.literal("checklist")
 						.executes(context -> {
 							// Opened on a later tick, after the chat screen has closed.
 							openLayout = true;
@@ -51,17 +51,17 @@ public final class TickListClient implements ClientModInitializer {
 						})
 						.then(ClientCommands.literal("reset").executes(context -> {
 							resetLayout();
-							context.getSource().sendFeedback(Component.literal("TickList boxes reset."));
+							context.getSource().sendFeedback(Component.literal("Checklist Mod boxes reset."));
 							return Command.SINGLE_SUCCESS;
 						}))));
 
 		// Pinned countdowns during play.
-		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("ticklist", "pins"), (graphics, delta) -> {
+		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("checklist-mod", "pins"), (graphics, delta) -> {
 			if (!(Minecraft.getInstance().gui.screen() instanceof LayoutScreen)) Overlay.drawPins(graphics);
 		});
 
 		// Pop-up while playing with no menu open.
-		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("ticklist", "popup"), (graphics, delta) -> {
+		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("checklist-mod", "popup"), (graphics, delta) -> {
 			if (Minecraft.getInstance().gui.screen() == null) Overlay.drawPopup(graphics, false);
 		});
 
@@ -76,7 +76,7 @@ public final class TickListClient implements ClientModInitializer {
 
 	private void tick(Minecraft client) {
 		while (openKey.consumeClick()) {
-			if (client.gui.screen() == null) client.gui.setScreen(new TickListScreen());
+			if (client.gui.screen() == null) client.gui.setScreen(new ChecklistScreen());
 		}
 
 		if (openLayout && client.gui.screen() == null) {
