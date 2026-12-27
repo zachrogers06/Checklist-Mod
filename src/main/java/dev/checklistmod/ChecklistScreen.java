@@ -42,6 +42,8 @@ final class ChecklistScreen extends Screen {
 	private EditBox entryBox;
 	private EditBox titleBox;
 	private boolean focusTitle, focusEntry;
+	/** Where the colon between the hour and minute boxes goes; 0 when there are none. */
+	private int colonX;
 	private Object pendingDelete;
 
 	ChecklistScreen() {
@@ -78,6 +80,7 @@ final class ChecklistScreen extends Screen {
 		entryBox = null;
 		titleBox = null;
 		boxes.clear();
+		colonX = 0;
 		hits.clear();
 
 		switch (mode) {
@@ -266,6 +269,7 @@ final class ChecklistScreen extends Screen {
 		if (timed) {
 			field(next, top + 42, 28, hourText, 2, "HH", v -> hourText = v);
 			field(next + 34, top + 42, 28, minuteText, 2, "MM", v -> minuteText = v);
+			colonX = next + 31;
 		}
 
 		entryBox = field(x, top + 64, content - 50, newEntry, 100, "New entry", v -> newEntry = v);
@@ -594,6 +598,7 @@ final class ChecklistScreen extends Screen {
 		int content = contentWidth();
 		int x = width / 2 - content / 2;
 		Ui.centered(graphics, font, editIndex < 0 ? "New checklist" : "Edit checklist", width / 2, top + 9, theme.text);
+		if (colonX != 0) Ui.centered(graphics, font, ":", colonX, top + 46, theme.text);
 
 		for (int i = entryScroll; i < Math.min(listDraft.entries.size(), entryScroll + editorRows()); i++) {
 			int y = top + 84 + (i - entryScroll) * ROW;
