@@ -41,10 +41,18 @@ final class ChecklistScreen extends Screen {
 	private String error = "";
 	private EditBox entryBox;
 	private EditBox titleBox;
+	private boolean focusTitle, focusEntry;
 	private Object pendingDelete;
 
 	ChecklistScreen() {
 		super(Component.literal("Checklist Mod"));
+	}
+
+	@Override
+	public void tick() {
+		if (focusTitle && titleBox != null) setFocused(titleBox);
+		if (focusEntry && entryBox != null) setFocused(entryBox);
+		focusTitle = focusEntry = false;
 	}
 
 	@Override
@@ -212,7 +220,7 @@ final class ChecklistScreen extends Screen {
 		newEntry = "";
 		entryScroll = 0;
 		show(Mode.EDIT_LIST);
-		setFocused(titleBox);
+		focusTitle = true;
 	}
 
 	private int contentWidth() {
@@ -284,7 +292,7 @@ final class ChecklistScreen extends Screen {
 		newEntry = "";
 		entryScroll = Integer.MAX_VALUE;
 		rebuildWidgets();
-		setFocused(entryBox);
+		focusEntry = true;
 	}
 
 	private void saveList() {
@@ -364,7 +372,7 @@ final class ChecklistScreen extends Screen {
 		hoursText = Long.toString(reminderDraft.duration % Model.DAY / Model.HOUR);
 		minutesText = Long.toString(reminderDraft.duration % Model.HOUR / Model.MINUTE);
 		show(Mode.EDIT_REMINDER);
-		setFocused(titleBox);
+		focusTitle = true;
 	}
 
 	private void initReminderEditor() {
@@ -480,10 +488,10 @@ final class ChecklistScreen extends Screen {
 		Theme theme = Ui.theme();
 		Model.TodoList list = ChecklistModClient.data.lists.get(index);
 		int cardHeight = list.open ? 18 + list.entries.size() * 14 + 20 : 18;
-		Ui.round(graphics, x, y, w, cardHeight, theme.surface);
+		Ui.round(graphics, x, y, w, cardHeight, theme.card);
 
 		boolean overHeader = hovered(x, y, w, 18, mouseX, mouseY);
-		if (overHeader) Ui.round(graphics, x, y, w, 18, theme.hover);
+		if (overHeader) Ui.round(graphics, x, y, w, 18, theme.surface);
 		drawArrow(graphics, x + 5, y + 6, list.open, theme.muted);
 
 		// Title on the left, time until reset on the right of the same row.
@@ -499,9 +507,9 @@ final class ChecklistScreen extends Screen {
 
 		for (int i = 0; i < list.entries.size(); i++) {
 			Model.Entry entry = list.entries.get(i);
-			if (hovered(x, rowY, w, 14, mouseX, mouseY)) graphics.fill(x + 2, rowY, x + w - 2, rowY + 14, theme.hover);
+			if (hovered(x, rowY, w, 14, mouseX, mouseY)) graphics.fill(x + 2, rowY, x + w - 2, rowY + 14, theme.surface);
 			Ui.round(graphics, x + 5, rowY + 2, 10, 10, theme.muted);
-			graphics.fill(x + 6, rowY + 3, x + 14, rowY + 11, entry.checked ? theme.ink(list.color) : theme.surface | 0xFF000000);
+			graphics.fill(x + 6, rowY + 3, x + 14, rowY + 11, entry.checked ? theme.ink(list.color) : theme.card | 0xFF000000);
 			Ui.text(graphics, font, font.plainSubstrByWidth(entry.text, w - 24), x + 19, rowY + 3, entry.checked ? theme.muted : theme.text);
 			hit("entry " + index + " " + i, x, rowY, w, 14, () -> entry.checked = !entry.checked);
 			rowY += 14;
@@ -525,7 +533,7 @@ final class ChecklistScreen extends Screen {
 
 	private void action(GuiGraphicsExtractor graphics, String name, String label, int x, int y, int w, int mouseX, int mouseY, Runnable run) {
 		Theme theme = Ui.theme();
-		Ui.round(graphics, x, y, w, 14, hovered(x, y, w, 14, mouseX, mouseY) ? theme.hover : theme.panel);
+		Ui.round(graphics, x, y, w, 14, hovered(x, y, w, 14, mouseX, mouseY) ? theme.hover : theme.surface);
 		Ui.centered(graphics, font, font.plainSubstrByWidth(label, w), x + w / 2, y + 3, theme.text);
 		hit(name, x, y, w, 14, run);
 	}
@@ -563,7 +571,7 @@ final class ChecklistScreen extends Screen {
 		for (int i = reminderScroll; i < Math.min(reminders.size(), reminderScroll + reminderRows()); i++) {
 			Model.Reminder reminder = reminders.get(i);
 			int y = top + 28 + (i - reminderScroll) * 44;
-			Ui.round(graphics, width / 2 - cardWidth / 2, y, cardWidth, 40, theme.surface);
+			Ui.round(graphics, width / 2 - cardWidth / 2, y, cardWidth, 40, theme.card);
 			String status = reminder.finished ? "Done" : Model.formatRemaining(reminder.dueAt - System.currentTimeMillis());
 			if (reminder.repeat) status += " (repeats)";
 			String title = font.plainSubstrByWidth(reminder.title, cardWidth - font.width(status) - 24);
