@@ -1,4 +1,4 @@
-package dev.ticklist;
+package dev.checklistmod;
 
 import java.util.List;
 
@@ -19,7 +19,7 @@ final class Overlay {
 	private static Model.Reminder shown;
 
 	static List<Model.Reminder> pinned() {
-		return TickListClient.data.reminders.stream().filter(reminder -> reminder.pinned).limit(MAX_PINS).toList();
+		return ChecklistModClient.data.reminders.stream().filter(reminder -> reminder.pinned).limit(MAX_PINS).toList();
 	}
 
 	static int pinsHeight(int rows) {
@@ -27,7 +27,7 @@ final class Overlay {
 	}
 
 	private static Model.Reminder ringing() {
-		for (Model.Reminder reminder : TickListClient.data.reminders) {
+		for (Model.Reminder reminder : ChecklistModClient.data.reminders) {
 			if (reminder.ringing) return reminder;
 		}
 
@@ -46,15 +46,15 @@ final class Overlay {
 		if (pins.isEmpty()) return;
 
 		Font font = Minecraft.getInstance().font;
-		begin(graphics, TickListClient.data.pins, PINS_WIDTH, pinsHeight(pins.size()));
-		graphics.fill(0, 0, PINS_WIDTH, pinsHeight(pins.size()), 0x90000000);
+		begin(graphics, ChecklistModClient.data.pins, PINS_WIDTH, pinsHeight(pins.size()));
+		Ui.round(graphics, 0, 0, PINS_WIDTH, pinsHeight(pins.size()), Ui.theme().panel);
 
 		for (int i = 0; i < pins.size(); i++) {
 			Model.Reminder reminder = pins.get(i);
 			String time = reminder.finished ? "Done" : Model.formatRemaining(reminder.dueAt - System.currentTimeMillis());
 			int timeWidth = font.width(time);
-			graphics.text(font, font.plainSubstrByWidth(reminder.title, PINS_WIDTH - timeWidth - 14), 4, 4 + i * LINE, reminder.color);
-			graphics.text(font, time, PINS_WIDTH - timeWidth - 4, 4 + i * LINE, 0xFFFFFFFF);
+			Ui.text(graphics, font, font.plainSubstrByWidth(reminder.title, PINS_WIDTH - timeWidth - 14), 4, 4 + i * LINE, Ui.theme().ink(reminder.color));
+			Ui.text(graphics, font, time, PINS_WIDTH - timeWidth - 4, 4 + i * LINE, Ui.theme().text);
 		}
 
 		graphics.pose().popMatrix();
@@ -65,10 +65,10 @@ final class Overlay {
 		if (shown == null) return;
 
 		String hint = clickable ? "Click to dismiss"
-				: "Press " + TickListClient.openKey.getTranslatedKeyMessage().getString() + " to respond";
+				: "Press " + ChecklistModClient.openKey.getTranslatedKeyMessage().getString() + " to respond";
 		drawPopupBox(graphics, shown.title, shown.color, hint);
 
-		Model.Box box = TickListClient.data.popup;
+		Model.Box box = ChecklistModClient.data.popup;
 		popupLeft = box.left(graphics.guiWidth(), POPUP_WIDTH);
 		popupTop = box.top(graphics.guiHeight(), POPUP_HEIGHT);
 		popupRight = popupLeft + POPUP_WIDTH * box.scale;
@@ -77,12 +77,13 @@ final class Overlay {
 
 	static void drawPopupBox(GuiGraphicsExtractor graphics, String title, int color, String hint) {
 		Font font = Minecraft.getInstance().font;
-		begin(graphics, TickListClient.data.popup, POPUP_WIDTH, POPUP_HEIGHT);
-		graphics.fill(0, 0, POPUP_WIDTH, POPUP_HEIGHT, color | 0xFF000000);
-		graphics.fill(1, 1, POPUP_WIDTH - 1, POPUP_HEIGHT - 1, 0xF0101010);
-		graphics.centeredText(font, "Reminder complete!", POPUP_WIDTH / 2, 6, 0xFFFFD54A);
-		graphics.centeredText(font, font.plainSubstrByWidth(title, POPUP_WIDTH - 12), POPUP_WIDTH / 2, 19, 0xFFFFFFFF);
-		graphics.centeredText(font, hint, POPUP_WIDTH / 2, 32, 0xFFA0A0A0);
+		begin(graphics, ChecklistModClient.data.popup, POPUP_WIDTH, POPUP_HEIGHT);
+		Theme theme = Ui.theme();
+		Ui.round(graphics, 0, 0, POPUP_WIDTH, POPUP_HEIGHT, theme.panel);
+		graphics.fill(4, 0, POPUP_WIDTH - 4, 2, theme.ink(color));
+		Ui.centered(graphics, font, "Reminder complete!", POPUP_WIDTH / 2, 7, theme.accent);
+		Ui.centered(graphics, font, font.plainSubstrByWidth(title, POPUP_WIDTH - 12), POPUP_WIDTH / 2, 20, theme.text);
+		Ui.centered(graphics, font, hint, POPUP_WIDTH / 2, 33, theme.muted);
 		graphics.pose().popMatrix();
 	}
 
@@ -92,7 +93,7 @@ final class Overlay {
 
 		shown.ringing = false;
 		shown = null;
-		Store.save(TickListClient.data);
+		Store.save(ChecklistModClient.data);
 		return true;
 	}
 

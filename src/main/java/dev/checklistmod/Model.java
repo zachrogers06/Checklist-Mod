@@ -1,4 +1,4 @@
-package dev.ticklist;
+package dev.checklistmod;
 
 import java.time.Instant;
 import java.time.LocalTime;
@@ -35,6 +35,8 @@ public final class Model {
 		public int minute = 0;
 		public int every = 1;
 		public long nextReset;
+		/** Whether its dropdown is open. */
+		public boolean open = true;
 		public List<Entry> entries = new ArrayList<>();
 
 		/** Sets the next reset counting from now. Call after the schedule changes. */
@@ -179,7 +181,13 @@ public final class Model {
 		}
 	}
 
+	public static final int MAX_COLUMNS = 4;
+
 	public static final class Data {
+		/** How many columns the Lists tab uses. */
+		public int columns = 2;
+		public static final Theme DEFAULT_THEME = Theme.BLACK;
+		public Theme theme = DEFAULT_THEME;
 		/** The "reminder complete" pop-up: top centre by default. */
 		public Box popup = new Box(0.5f, 0.02f);
 		/** The pinned reminders: left side, below the pop-up, by default. */
@@ -195,6 +203,17 @@ public final class Model {
 
 			return changed;
 		}
+	}
+
+	/** The two largest units only, for narrow list headers. */
+	public static String formatShort(long millis) {
+		long minutes = (Math.max(0, millis) + MINUTE - 1) / MINUTE;
+		long days = minutes / 1440;
+		long hours = minutes / 60 % 24;
+
+		if (days > 0) return days + "d " + hours + "h";
+		if (hours > 0) return hours + "h " + minutes % 60 + "m";
+		return minutes + "m";
 	}
 
 	public static String formatRemaining(long millis) {

@@ -17,5 +17,5 @@ jobs:
       - run: ./gradlew build
       - uses: actions/upload-artifact@v7
         with:
-          name: ticklist-jar
+          name: checklist-mod-jar
           path: build/libs/*.jar
