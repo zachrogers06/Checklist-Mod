@@ -41,7 +41,7 @@ public class SmokeTest implements FabricClientGameTest {
 			context.clickScreenButton("+");
 			context.takeScreenshot("b_choose");
 			context.clickScreenButton("New checklist");
-			context.getInput().typeChars("x");
+			context.getInput().typeChars("Typed title");
 			context.takeScreenshot("c_new_list");
 			context.setScreen(() -> null);
 
@@ -75,6 +75,9 @@ public class SmokeTest implements FabricClientGameTest {
 			click(context, left + Math.min(100, panelWidth / 3) + 19, top + 57);
 			require(context.computeOnClient(client -> TickListClient.data.lists.get(0).entries.get(0).checked), "clicking a checkbox ticks it");
 			context.takeScreenshot("d_list");
+			context.clickScreenButton("Edit");
+			context.takeScreenshot("d2_edit_list");
+			context.clickScreenButton("Cancel");
 
 			context.clickScreenButton("Reminders");
 			context.takeScreenshot("e_reminders");
@@ -99,7 +102,8 @@ public class SmokeTest implements FabricClientGameTest {
 			context.takeScreenshot("h_layout");
 
 			double scale = context.computeOnClient(client -> (double) client.getWindow().getGuiScale());
-			context.getInput().setCursorPos(20 * scale, 10 * scale);
+			double pinsY = context.computeOnClient(client -> (double) TickListClient.data.pins.top(client.getWindow().getGuiScaledHeight(), Overlay.pinsHeight(1))) + 8;
+			context.getInput().setCursorPos(20 * scale, pinsY * scale);
 			context.waitTick();
 			context.getInput().scroll(1);
 			context.waitTicks(2);
@@ -107,11 +111,11 @@ public class SmokeTest implements FabricClientGameTest {
 
 			context.getInput().holdMouse(InputConstants.MOUSE_BUTTON_LEFT);
 			context.waitTick();
-			context.getInput().setCursorPos(20 * scale, 150 * scale);
+			context.getInput().setCursorPos(20 * scale, (pinsY + 80) * scale);
 			context.waitTicks(2);
 			context.getInput().releaseMouse(InputConstants.MOUSE_BUTTON_LEFT);
 			context.waitTicks(2);
-			require(context.computeOnClient(client -> TickListClient.data.pins.y > 0.2f), "dragging moves the pinned box");
+			require(context.computeOnClient(client -> TickListClient.data.pins.y > 0.5f), "dragging moves the pinned box");
 			context.takeScreenshot("i_layout_moved");
 			context.setScreen(() -> null);
 
