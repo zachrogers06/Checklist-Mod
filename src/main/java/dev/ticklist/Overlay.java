@@ -10,7 +10,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 final class Overlay {
 	static final int POPUP_WIDTH = 200;
 	static final int POPUP_HEIGHT = 46;
-	static final int PINS_WIDTH = 150;
+	static final int PINS_WIDTH = 180;
 	private static final int LINE = 11;
 	private static final int MAX_PINS = 8;
 
