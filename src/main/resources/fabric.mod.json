@@ -1,0 +1,17 @@
+{
+	"schemaVersion": 1,
+	"id": "ticklist",
+	"version": "${version}",
+	"name": "TickList",
+	"description": "Client-side checklists and real-time reminders.",
+	"license": "MIT",
+	"environment": "client",
+	"entrypoints": {
+		"client": ["dev.ticklist.TickListClient"]
+	},
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.3",
+		"java": ">=25"
+	}
+}
